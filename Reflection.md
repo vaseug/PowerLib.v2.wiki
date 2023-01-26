@@ -1,7 +1,7 @@
 ### **Reflection**
 
 The static *Reflector* class from namespace *PowerLib.System.Reflection* implements methods for both getting and setting field and property values, and calling methods or constructors using reflection. The peculiarity of this functionality is that the search for the desired member (field, property, method, class) is performed by its name, access specifiers and the signature of the types of parameters and arguments, as well as by the value for fields and properties or the return value for methods. All methods are divided into several categories.
-The first category is determined by where the member is defined: instance or type. To work with static members, the type is used as the first parameter or generic method argument. To work with instance members, an instance of the required type specified by the first parameter is used. The second category determines whether the method must be performed on the member. If a required member is not found or the required functionality is not available for direct methods an exception is thrown. Methods with optional performing return a Boolean value indicating the success of the required operation, and their name begins with the ***Try*** prefix. The name of the method indicates what type of member it works with (*Field*, *Property*, *Method*, *Constructor* or *Event*) and the type of membership of the member to the class (*Static* or *Instance*)
+The first category is determined by where the member is defined: instance or type. To work with static members, the type is used as the first parameter or generic method argument. To work with instance members, an instance of the required type specified by the first parameter is used. The second category determines whether the method must be performed on the member. If a required member is not found or the required functionality is not available for direct methods an exception is thrown. Methods with optional performing return a Boolean value indicating the success of the required operation, and their name begins with the ***Try*** prefix. The name of the method indicates what type of member it works with (*Field*, *Property*, *Method*, *Constructor* or *Event*).
 All member access methods require the MemberAccessibility enum parameter to be set, which specifies flags that specify how the required member is to be found:
 
 > *`IgnoreCase`* - specifies that the case of the member name should not be considered when member searching;<br/>
@@ -18,78 +18,88 @@ All member access methods require the MemberAccessibility enum parameter to be s
   *`AnyAccess`* - specifies that any access members are to be included in the search.<br/>
 
 Also, for all members except for constructors, it is required to specify its name.
+
 All member methods allow a typed stub value of the TypedValue type, in which, along with the value, its type is specified. A *Type* can be a real *Value* type, any of its base types, or any interface it implements.
+
 For static type members with generic arguments, they can be specified in the typeArguments parameter. This list is required when specifying a generic type definition as the type containing the required member. The length of this list must be equal to the number of generic type arguments. Although the values of the arguments that can be specified via the parameters or the specified value or type of the member can be omitted by padding its position with a null value. For members of generic methods, arguments can be specified in the methodArguments parameter. If the type of the argument can be inferred from the parameters or the return value, then the value at the corresponding position can be filled with a null value. Passing empty lists in the above parameters indicates that the type or method is not generic. If the above argument lists are not specified, then control over this parameter is passed to the framework.
+
 For method members, constructors, and indexed properties, it is possible to set parameter values in two collections. The positionalParameterValues list contains the values of the positional parameters. The namedParameterValues dictionary contains the values of the named parameters. Parameters with default values may not be specified. If any parameters in the original method are returned or passed by reference, then, accordingly, after the method call, there will be new values in the position of these parameters of the corresponding collections.
+
 The event handler cleanup and raise methods have an *eventHandlerResolver* delegate parameter. It is used in case of custom implementation of event handlers and must return a delegate of these event handlers. If this parameter is not specified, the standard storage of the handler delegate in a private field is assumed.
+
+There are several types of methods that call event handlers:
+1. Synchronous call of normal (synchronous) event handlers.
+2. Asynchronous call of normal (synchronous) event handlers. Each handler is run asynchronously in a task that is generated by the TaskFactory class. After starting all tasks, an asynchronous waiting for their completion is performed. This type of method has the Async suffix and the TaskFactory class parameter, if not specified, the Task.Factory instance is used by default.
+3. Asynchronous call of any awaitable handlers. Events with such handlers cannot be called in the usual way. To activate them, you need to customize their implementation.
+
 Reflector can generate two expected errors: a member may not be found, or it may be found ambiguously.
 
 - **Methods to work with fields**
-  + Instance fields methods
+  + Methods for instance fields
     * Try methods
 
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceField(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
+      public static bool TryGetField(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
 
-      public static bool TryGetInstanceField<TValue>(object source, string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TValue>(object source, string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
 
-      public static bool TryGetInstanceField<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
 
-      public static bool TryGetInstanceField<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
       ```
 
       </details>
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetFieldValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, out TValue? value);
 
-      public static bool TryGetInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out TValue? value);
       ```
 
       </details>
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static bool TrySetInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static bool TrySetInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static bool TryReplaceInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplaceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplaceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplaceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplaceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static bool TryExchangeInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangeFieldValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangeFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
 
-      public static bool TryExchangeInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangeFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangeFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
       </details>
 
@@ -98,134 +108,134 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static FieldInfo GetInstanceField(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static FieldInfo GetField(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static FieldInfo GetInstanceField<TValue>(object source, string name, MemberAccessibility memberAccessibility);
+      public static FieldInfo GetField<TValue>(object source, string name, MemberAccessibility memberAccessibility);
 
-      public static FieldInfo GetInstanceField<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static FieldInfo GetField<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static FieldInfo GetInstanceField<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
+      public static FieldInfo GetField<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static object? GetInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetFieldValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility);
 
-      public static object? GetInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static void SetInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static void SetInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static object? ReplaceInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplaceFieldValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplaceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static object? ReplaceInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplaceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplaceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static void ExchangeInstanceFieldValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangeFieldValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeInstanceFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangeFieldValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
 
-      public static void ExchangeInstanceFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangeFieldValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeInstanceFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangeFieldValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
 
-  + Static fields methods
+  + Methods for static fields
     * Try methods
 
       <details><summary>Get info methods</summary>
   
       ```csharp
-      public static bool TryGetStaticField(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out FieldInfo? fieldInfo);
+      public static bool TryGetField(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out FieldInfo? fieldInfo);
 
-      public static bool TryGetStaticField<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out FieldInfo? fieldInfo);
 
-      public static bool TryGetStaticField<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out FieldInfo? fieldInfo);
 
-      public static bool TryGetStaticField<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
+      public static bool TryGetField<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out FieldInfo? fieldInfo);
       ```
 
       </details>
       <details><summary>Get value methods</summary>
   
       ```csharp
-      public static bool TryGetStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out object? value);
+      public static bool TryGetFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out object? value);
 
-      public static bool TryGetStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out TValue? value);
+      public static bool TryGetFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out TValue? value);
 
-      public static bool TryGetStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out TValue? value);
       ```
 
       </details>
       <details><summary>Set value methods</summary>
   
       ```csharp
-      public static bool TrySetStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static bool TrySetFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static bool TrySetStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static bool TrySetFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static bool TrySetStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Replace value methods</summary>
   
       ```csharp
-      public static bool TryReplaceStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? newValue, out object? oldValue);
+      public static bool TryReplaceFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplaceFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplaceFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplaceFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
       <details><summary>Exchange value methods</summary>
   
       ```csharp
-      public static bool TryExchangeStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
+      public static bool TryExchangeFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
 
-      public static bool TryExchangeStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
+      public static bool TryExchangeFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
 
-      public static bool TryExchangeStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangeFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangeFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -235,65 +245,65 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
   
       ```csharp
-      public static FieldInfo GetStaticField(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
+      public static FieldInfo GetField(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
 
-      public static FieldInfo GetStaticField<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
+      public static FieldInfo GetField<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
 
-      public static FieldInfo GetStaticField<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static FieldInfo GetField<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static FieldInfo GetStaticField<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
+      public static FieldInfo GetField<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
       <details><summary>Get value methods</summary>
   
       ```csharp
-      public static object? GetStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
+      public static object? GetFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
 
-      public static TValue? GetStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
+      public static TValue? GetFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
 
-      public static object? GetStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
       <details><summary>Set value methods</summary>
   
       ```csharp
-      public static void SetStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static void SetFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static void SetStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static void SetFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static void SetStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Replace value methods</summary>
   
       ```csharp
-      public static object? ReplaceStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static object? ReplaceFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static TValue? ReplaceStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static TValue? ReplaceFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static object? ReplaceStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplaceFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplaceFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
       <details><summary>Exchange value methods</summary>
   
       ```csharp
-      public static void ExchangeStaticFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
+      public static void ExchangeFieldValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
 
-      public static void ExchangeStaticFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
+      public static void ExchangeFieldValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
 
-      public static void ExchangeStaticFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangeFieldValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeStaticFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangeFieldValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -305,13 +315,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceProperty(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
       ```
 
       </details>
@@ -319,13 +329,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static bool TryGetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, out TValue? value);
 
-      public static bool TryGetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, out TValue? value);
       ```
 
       </details>
@@ -333,13 +343,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static bool TrySetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static bool TrySetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -347,13 +357,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static bool TryReplaceInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
@@ -361,13 +371,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static bool TryExchangeInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangePropertyValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
 
-      public static bool TryExchangeInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -377,13 +387,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static PropertyInfo GetInstanceProperty(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static PropertyInfo GetProperty(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static PropertyInfo GetInstanceProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility);
+      public static PropertyInfo GetProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility);
 
-      public static PropertyInfo GetInstanceProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static PropertyInfo GetProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static PropertyInfo GetInstanceProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
+      public static PropertyInfo GetProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
@@ -391,13 +401,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static object? GetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility);
 
-      public static object? GetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
@@ -405,13 +415,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static void SetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static void SetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -419,13 +429,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static object? ReplaceInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplacePropertyValue(object source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplacePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, TValue? value);
 
-      public static object? ReplaceInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplacePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplacePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -433,13 +443,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static void ExchangeInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangePropertyValue(object source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
 
-      public static void ExchangeInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -450,13 +460,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceProperty(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetInstanceProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
       ```
 
       </details>
@@ -464,13 +474,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static bool TryGetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
 
-      public static bool TryGetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
+      public static bool TryGetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
 
-      public static bool TryGetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
 
-      public static bool TryGetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
+      public static bool TryGetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
       ```
 
       </details>
@@ -478,13 +488,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static bool TrySetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static bool TrySetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static bool TrySetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static bool TrySetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
 
-      public static bool TrySetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static bool TrySetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static bool TrySetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static bool TrySetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
       ```
 
       </details>
@@ -492,13 +502,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static bool TryReplaceInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
@@ -506,13 +516,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static bool TryExchangeInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static bool TryExchangePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static bool TryExchangeInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static bool TryExchangePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
 
-      public static bool TryExchangeInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static bool TryExchangePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static bool TryExchangeInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static bool TryExchangePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
       ```
 
       </details>
@@ -522,13 +532,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static PropertyInfo GetInstanceProperty(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static PropertyInfo GetProperty(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static PropertyInfo GetInstanceProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static PropertyInfo GetProperty<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
 
-      public static PropertyInfo GetInstanceProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static PropertyInfo GetProperty<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static PropertyInfo GetInstanceProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static PropertyInfo GetProperty<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
       ```
 
       </details>
@@ -536,13 +546,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static object? GetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static object? GetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static TValue? GetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static TValue? GetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
 
-      public static object? GetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static object? GetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static TValue? GetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static TValue? GetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
       ```
 
       </details>
@@ -550,13 +560,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static void SetInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static void SetPropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static void SetInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static void SetPropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
 
-      public static void SetInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static void SetPropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static void SetInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static void SetPropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
       ```
 
       </details>
@@ -564,13 +574,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static object? ReplaceInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static object? ReplacePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static TValue? ReplaceInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static TValue? ReplacePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
 
-      public static object? ReplaceInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static object? ReplacePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static TValue? ReplaceInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static TValue? ReplacePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
       ```
 
       </details>
@@ -578,13 +588,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static void ExchangeInstancePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static void ExchangePropertyValue(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static void ExchangeInstancePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static void ExchangePropertyValue<TValue>(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
 
-      public static void ExchangeInstancePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static void ExchangePropertyValue<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static void ExchangeInstancePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static void ExchangePropertyValue<TSource, TValue>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
       ```
 
       </details>
@@ -595,13 +605,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetStaticProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out PropertyInfo? propertyInfo);
       ```
 
       </details>
@@ -609,13 +619,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static bool TryGetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType, out object? value);
 
-      public static bool TryGetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out TValue? value);
+      public static bool TryGetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, out TValue? value);
 
-      public static bool TryGetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType, out object? value);
 
-      public static bool TryGetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out TValue? value);
+      public static bool TryGetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, out TValue? value);
       ```
 
       </details>
@@ -623,13 +633,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static bool TrySetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static bool TrySetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static bool TrySetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static bool TrySetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static bool TrySetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static bool TrySetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static bool TrySetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static bool TrySetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -637,13 +647,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static bool TryReplaceStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
@@ -651,13 +661,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static bool TryExchangeStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
+      public static bool TryExchangePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
 
-      public static bool TryExchangeStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
+      public static bool TryExchangePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
 
-      public static bool TryExchangeStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static bool TryExchangePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static bool TryExchangeStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static bool TryExchangePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -667,13 +677,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info  methods</summary>
 
       ```csharp
-      public static PropertyInfo GetStaticProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
+      public static PropertyInfo GetProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
 
-      public static PropertyInfo GetStaticProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
+      public static PropertyInfo GetProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
 
-      public static PropertyInfo GetStaticProperty<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static PropertyInfo GetProperty<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static PropertyInfo GetStaticProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
+      public static PropertyInfo GetProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
@@ -681,13 +691,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static object? GetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
+      public static object? GetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, Type? valueType);
 
-      public static TValue? GetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
+      public static TValue? GetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments);
 
-      public static object? GetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
+      public static object? GetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, Type? valueType);
 
-      public static TValue? GetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
+      public static TValue? GetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility);
       ```
 
       </details>
@@ -695,13 +705,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static void SetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static void SetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static void SetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static void SetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static void SetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static void SetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static void SetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static void SetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -709,13 +719,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static object? ReplaceStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
+      public static object? ReplacePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, object? value);
 
-      public static TValue? ReplaceStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
+      public static TValue? ReplacePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, TValue? value);
 
-      public static object? ReplaceStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
+      public static object? ReplacePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, object? value);
 
-      public static TValue? ReplaceStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
+      public static TValue? ReplacePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, TValue? value);
       ```
 
       </details>
@@ -723,13 +733,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static void ExchangeStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
+      public static void ExchangePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref object? value);
 
-      public static void ExchangeStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
+      public static void ExchangePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, ref TValue? value);
 
-      public static void ExchangeStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
+      public static void ExchangePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, ref object? value);
 
-      public static void ExchangeStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
+      public static void ExchangePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, ref TValue? value);
       ```
 
       </details>
@@ -740,13 +750,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetStaticProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? valueType, out PropertyInfo? propertyInfo);
 
-      public static bool TryGetStaticProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
+      public static bool TryGetProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out PropertyInfo? propertyInfo);
       ```
 
       </details>
@@ -754,13 +764,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static bool TryGetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
 
-      public static bool TryGetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
+      public static bool TryGetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
 
-      public static bool TryGetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
+      public static bool TryGetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType, out object? value);
 
-      public static bool TryGetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
+      public static bool TryGetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, out TValue? value);
       ```
 
       </details>
@@ -782,13 +792,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static bool TryReplaceStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
+      public static bool TryReplacePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? newValue, out object? oldValue);
 
-      public static bool TryReplaceStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
+      public static bool TryReplacePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? newValue, out TValue? oldValue);
       ```
 
       </details>
@@ -796,13 +806,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static bool TryExchangeStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static bool TryExchangePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static bool TryExchangeStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static bool TryExchangePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
 
-      public static bool TryExchangeStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static bool TryExchangePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static bool TryExchangeStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static bool TryExchangePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
       ```
 
       </details>
@@ -812,13 +822,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static PropertyInfo GetStaticProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static PropertyInfo GetProperty(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static PropertyInfo GetStaticProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static PropertyInfo GetProperty<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
 
-      public static PropertyInfo GetStaticProperty<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static PropertyInfo GetProperty<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static PropertyInfo GetStaticProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static PropertyInfo GetProperty<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
       ```
 
       </details>
@@ -826,13 +836,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get value methods</summary>
 
       ```csharp
-      public static object? GetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static object? GetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static TValue? GetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static TValue? GetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
 
-      public static object? GetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
+      public static object? GetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, Type? valueType);
 
-      public static TValue? GetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
+      public static TValue? GetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues);
       ```
 
       </details>
@@ -840,13 +850,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Set value methods</summary>
 
       ```csharp
-      public static void SetStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static void SetPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static void SetStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static void SetPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
 
-      public static void SetStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static void SetPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static void SetStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static void SetPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
       ```
 
       </details>
@@ -854,13 +864,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Replace value methods</summary>
 
       ```csharp
-      public static object? ReplaceStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static object? ReplacePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static TValue? ReplaceStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static TValue? ReplacePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
 
-      public static object? ReplaceStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
+      public static object? ReplacePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, object? value);
 
-      public static TValue? ReplaceStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
+      public static TValue? ReplacePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, TValue? value);
       ```
 
       </details>
@@ -868,13 +878,13 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Exchange value methods</summary>
 
       ```csharp
-      public static void ExchangeStaticPropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static void ExchangePropertyValue(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static void ExchangeStaticPropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static void ExchangePropertyValue<TValue>(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
 
-      public static void ExchangeStaticPropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
+      public static void ExchangePropertyValue<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref object? value);
 
-      public static void ExchangeStaticPropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
+      public static void ExchangePropertyValue<TSource, TValue>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<object?>? positionalParameterValues, IReadOnlyDictionary<string, object?>? namedParameterValues, ref TValue? value);
       ```
 
       </details>
@@ -886,39 +896,39 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
+      public static bool TryGetMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
 
-      public static bool TryGetInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
+      public static bool TryGetMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
 
-      public static bool TryGetInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
+      public static bool TryGetMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
 
-      public static bool TryGetInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
+      public static bool TryGetMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
       ```
 
       </details>
       <details><summary>Call methods</summary>
 
       ```csharp
-      public static bool TryCallInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryCallMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static bool TryCallInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryCallMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
 
-      public static bool TryCallInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryCallMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static bool TryCallInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryCallMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
       ```
 
       </details>
       <details><summary>Call asynchronous methods</summary>
 
       ```csharp
-      public static async Task<bool> TryCallInstanceMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static async Task<bool> TryCallMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<TryOut<object>> TryCallInstanceMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<TryOut<object>> TryCallMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static async Task<bool> TryCallInstanceMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static async Task<bool> TryCallMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<TryOut<object>> TryCallInstanceMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<TryOut<object>> TryCallMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
@@ -928,39 +938,39 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static MethodInfo GetInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static MethodInfo GetMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static MethodInfo GetInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static MethodInfo GetMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static MethodInfo GetInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static MethodInfo GetMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static MethodInfo GetInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static MethodInfo GetMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Call methods</summary>
 
       ```csharp
-      public static void CallInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void CallMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static object? CallInstanceMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? CallMethod(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static void CallInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void CallMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static object? CallInstanceMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? CallMethod<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
       <details><summary>Call asynchronous methods</summary>
 
       ```csharp
-      public static Task CallInstanceMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static Task CallMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<object?> CallInstanceMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<object?> CallMethodAsync(object source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static Task CallInstanceMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static Task CallMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<object?> CallInstanceMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<object?> CallMethodAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
@@ -971,39 +981,39 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
+      public static bool TryGetMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
 
-      public static bool TryGetStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
+      public static bool TryGetMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
 
-      public static bool TryGetStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
+      public static bool TryGetMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out MethodInfo? methodInfo);
 
-      public static bool TryGetStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
+      public static bool TryGetMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out MethodInfo? methodInfo);
       ```
 
       </details>
       <details><summary>Call methods</summary>
 
       ```csharp
-      public static bool TryCallStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryCallMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static bool TryCallStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryCallMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
 
-      public static bool TryCallStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryCallMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static bool TryCallStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryCallMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
       ```
 
       </details>
       <details><summary>Call asynchronous methods</summary>
 
       ```csharp
-      public static async Task<bool> TryCallStaticMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static async Task<bool> TryCallMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<TryOut<object>> TryCallStaticMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<TryOut<object>> TryCallMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static async Task<bool> TryCallStaticMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static async Task<bool> TryCallMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<TryOut<object>> TryCallStaticMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<TryOut<object>> TryCallMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
@@ -1013,39 +1023,39 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static MethodInfo GetStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static MethodInfo GetMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static MethodInfo GetStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static MethodInfo GetMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static MethodInfo GetStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static MethodInfo GetMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static MethodInfo GetStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static MethodInfo GetMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Call methods</summary>
 
       ```csharp
-      public static void CallStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void CallMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static object? CallStaticMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? CallMethod(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static void CallStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void CallMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static object? CallStaticMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? CallMethod<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
       <details><summary>Call asynchronous methods</summary>
 
       ```csharp
-      public static Task CallStaticMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static Task CallMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<object?> CallStaticMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<object?> CallMethodAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
 
-      public static Task CallStaticMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static Task CallMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
 
-      public static Task<object?> CallStaticMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static Task<object?> CallMethodAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<Type?>? methodArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
       ```
 
       </details>
@@ -1100,81 +1110,139 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
+      public static bool TryGetEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
 
-      public static bool TryGetInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
+      public static bool TryGetEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
 
-      public static bool TryGetInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
+      public static bool TryGetEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
 
-      public static bool TryGetInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
+      public static bool TryGetEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
       ```
 
       </details>
       <details><summary>Add handler methods</summary>
 
       ```csharp
-      public static bool TryAddInstanceEventInstanceHandler( object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler( object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Remove handler methods</summary>
 
       ```csharp
-      public static bool TryRemoveInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Clear handlers methods</summary>
 
       ```csharp
-      public static bool TryClearInstantEventHandlers(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryClearEventHandlers(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearInstantEventHandlers(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryClearEventHandlers(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearInstantEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryClearEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearInstantEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryClearEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
       <details><summary>Raise handler methods</summary>
 
       ```csharp
-      public static bool TryRaiseInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryRaiseEvent(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryRaiseEvent(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryRaiseEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryRaiseEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise synchronous handler methods asynchronously (for sync handlers only)</summary>
+
+      ```csharp
+      public static async Task<bool> TryRaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static async Task<bool> TryRaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise asynchronous handler methods (for async handlers only)</summary>
+
+      ```csharp
+      public static async Task<bool> TryRaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static async Task<bool> TryRaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
@@ -1184,81 +1252,139 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static EventInfo GetInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static EventInfo GetEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static EventInfo GetInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static EventInfo GetEvent(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static EventInfo GetInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static EventInfo GetEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static EventInfo GetInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static EventInfo GetEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Add handler methods</summary>
 
       ```csharp
-      public static void AddInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Remove handler methods</summary>
 
       ```csharp
-      public static void RemoveInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveInstanceEventInstanceHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveInstanceEventStaticHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler(object eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveInstanceEventInstanceHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveInstanceEventStaticHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler<TMethodSource>(object eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(TEventSource eventSource, string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Clear handlers methods</summary>
 
       ```csharp
-      public static void ClearInstanceEventHandlers(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void ClearEventHandlers(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearInstanceEventHandlers(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void ClearEventHandlers(object source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearInstanceEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void ClearEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearInstanceEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void ClearEventHandlers<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
       <details><summary>Raise handler methods</summary>
 
       ```csharp
-      public static void RaiseInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void RaiseEvent(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
 
-      public static object? RaiseInstanceEvent(object source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, object, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? RaiseEvent(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, object, Delegate?>? eventHandlerResolver);
 
-      public static void RaiseInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void RaiseEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
 
-      public static object? RaiseInstanceEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? RaiseEvent<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise synchronous handler methods asynchronously (for sync handlers only)</summary>
+
+      ```csharp
+      public static Task RaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static Task RaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise asynchronous handler methods (for async handlers only)</summary>
+
+      ```csharp
+      public static async Task RaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync(object source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, object, Delegate?>? eventHandlerResolver = null);
+
+      public static async Task RaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync<TSource>(TSource source, string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, TSource, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
@@ -1269,81 +1395,139 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static bool TryGetStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
+      public static bool TryGetEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
 
-      public static bool TryGetStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
+      public static bool TryGetEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
 
-      public static bool TryGetStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
+      public static bool TryGetEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, out EventInfo? eventInfo);
 
-      public static bool TryGetStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
+      public static bool TryGetEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, out EventInfo? eventInfo);
       ```
 
       </details>
       <details><summary>Add handler methods</summary>
 
       ```csharp
-      public static bool TryAddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryAddStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryAddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryAddStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryAddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryAddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Remove handler methods</summary>
 
       ```csharp
-      public static bool TryRemoveStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static bool TryRemoveStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryRemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static bool TryRemoveStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryRemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static bool TryRemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Clear handlers methods</summary>
 
       ```csharp
-      public static bool TryClearStaticEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryClearEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearStaticEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryClearEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearStaticEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static bool TryClearEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryClearStaticEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static bool TryClearEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
       <details><summary>Raise handler methods</summary>
 
       ```csharp
-      public static bool TryRaiseStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryRaiseEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryRaiseEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static bool TryRaiseEvent<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static bool TryRaiseStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue);
+      public static bool TryRaiseEvent<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, out object? returnValue, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise synchronous handler methods asynchronously (for sync handlers only)</summary>
+
+      ```csharp
+      public static async Task<bool> TryRaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static async Task<bool> TryRaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise asynchronous handler methods (for async handlers only)</summary>
+
+      ```csharp
+      public static async Task<bool> TryRaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static async Task<bool> TryRaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<TryOut<object>> TryRaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
@@ -1353,81 +1537,139 @@ Reflector can generate two expected errors: a member may not be found, or it may
       <details><summary>Get info methods</summary>
 
       ```csharp
-      public static EventInfo GetStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static EventInfo GetEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static EventInfo GetStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static EventInfo GetEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static EventInfo GetStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static EventInfo GetEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static EventInfo GetStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static EventInfo GetEvent<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Add handler methods</summary>
 
       ```csharp
-      public static void AddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void AddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void AddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void AddStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void AddEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void AddEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Remove handler methods</summary>
 
       ```csharp
-      public static void RemoveStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveStaticEventInstanceHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveStaticEventStaticHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveStaticEventInstanceHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
 
-      public static void RemoveStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void RemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
 
-      public static void RemoveStaticEventStaticHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void RemoveEventHandler<TMethodSource>(Type eventType, string eventName, MemberAccessibility eventAccessibility, IList<Type?>? eventTypeArguments, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, object methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource>(string eventName, MemberAccessibility eventAccessibility, Type methodType, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodTypeArguments, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, TMethodSource methodSource, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+
+      public static void RemoveEventHandler<TEventSource, TMethodSource>(string eventName, MemberAccessibility eventAccessibility, string methodName, MemberAccessibility methodAccessibility, IList<Type?>? methodMethodArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
       ```
 
       </details>
       <details><summary>Clear handlers methods</summary>
 
       ```csharp
-      public static void ClearStaticEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void ClearEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearStaticEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void ClearEventHandlers(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearStaticEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes);
+      public static void ClearEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static void ClearStaticEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType);
+      public static void ClearEventHandlers<TSource>(string name, MemberAccessibility memberAccessibility, IReadOnlyList<Type?>? positionalParameterTypes, IReadOnlyDictionary<string, Type?>? namedParameterTypes, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
       <details><summary>Raise handler methods</summary>
 
       ```csharp
-      public static void RaiseStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void RaiseEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static object? RaiseStaticEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? RaiseEvent(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static void RaiseStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues);
+      public static void RaiseEvent<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
 
-      public static object? RaiseStaticEvent<TSource>(string name, MemberAccessibility memberAccessibility, Func<EventInfo, Delegate?>? eventHandlerResolver, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType);
+      public static object? RaiseEvent<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise synchronous handler methods asynchronously (for sync handlers only)</summary>
+
+      ```csharp
+      public static Task RaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task RaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, TaskFactory? taskFactory, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+      ```
+
+      </details>
+      <details><summary>Raise asynchronous handler methods (for async handlers only)</summary>
+
+      ```csharp
+      public static Task RaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync(Type sourceType, string name, MemberAccessibility memberAccessibility, IList<Type?>? typeArguments, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task RaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
+
+      public static Task<object?> RaiseEventAsync<TSource>(string name, MemberAccessibility memberAccessibility, IList<object?>? positionalParameterValues, IDictionary<string, object?>? namedParameterValues, Type? returnType, Func<EventInfo, Delegate?>? eventHandlerResolver = null);
       ```
 
       </details>
