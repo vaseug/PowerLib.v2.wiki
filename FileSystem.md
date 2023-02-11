@@ -7,10 +7,14 @@ The following describes the common parameters used in these methods:
 The starting directory from which file system objects are enumerated.
 
 **searchPattern** *`string`*
-The search string to match against the names of files in path. This parameter can contain a combination of valid literal path and wildcard (* and ?) characters, but it doesn't support regular expressions.
+The search string to match against the names of files in path. This parameter can contain a combination of valid literal path and wildcard (\* and ?) characters, but it doesn't support regular expressions.
+If the value is null, then the search pattern will be considered as "*" for all directories.
 
 **searchPatternSelector** *`Delegate`*
 Delegate that returns a SearchPattern.
+If the delegate is null, then the search pattern will be considered as "*" for all directories.
+If the delegate returns null as the search pattern for the current directory then the search pattern will be considered as "*".
+If the delegate returns empty string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
 
 **searchOption** *`SearchOption`*
 One of the enumeration values that specifies whether the search operation should include only the current directory or should include all subdirectories.
@@ -862,8 +866,9 @@ There are several categories of methods:
 
 ``` csharp
 
-// Outputs the file structure of the file system objects (nesting level and name) of the initial directory to a depth of no more than two levels, sorting the elements within each directory by name.
-var items = new DirectoryInfo("C:\Test").EnumerateFileSystemInfosEx("*", 2, FileSystemTraversalOptions.None, null,
+// Displaying the structure of file system objects from the initial directory with a depth of no more than three levels (all directories and files with names starting with an underscore and two digits) and sorting elements by name within each directory.
+var items = new DirectoryInfo("C:\Test").EnumerateFileSystemInfosEx("*", 3, FileSystemTraversalOptions.None,
+  fsi => fsi.IsDirectory() || Regex.IsMatch(fsi.Name, @"^_\d{2}.+")
   (x, y) => Comparer<string>.Default.Compare(x.Name, y.Name),
   (fsi, dis) => new { Name = fsi.FullName, Level = dis.Count });
 
