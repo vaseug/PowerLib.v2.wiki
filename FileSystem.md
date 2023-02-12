@@ -8,13 +8,12 @@ The starting directory from which file system objects are enumerated.
 
 **searchPattern** *`string`*
 The search string to match against the names of files in path. This parameter can contain a combination of valid literal path and wildcard (\* and ?) characters, but it doesn't support regular expressions.
-If the value is null, then the search pattern will be considered as "\*" for all directories.
+Null value is not allowed for compatibility with the standard API..
 
 **searchPatternSelector** *`Delegate`*
 Delegate that returns a SearchPattern.
 If the delegate is null, then the search pattern will be considered as "\*" for all directories.
-If the delegate returns null as the search pattern for the current directory then the search pattern will be considered as "\*".
-If the delegate returns empty string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
+If the delegate returns null string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
 
 **searchOption** *`SearchOption`*
 One of the enumeration values that specifies whether the search operation should include only the current directory or should include all subdirectories.
