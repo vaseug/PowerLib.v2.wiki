@@ -12,8 +12,8 @@ Null value is not allowed for compatibility with the standard API..
 
 **searchPatternSelector** *`Delegate`*
 Delegate that returns a SearchPattern.
-If the delegate is null, then the search pattern will be considered as "\*" for all directories.
 If the delegate returns null string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
+Null value is not allowed.
 
 **searchOption** *`SearchOption`*
 One of the enumeration values that specifies whether the search operation should include only the current directory or should include all subdirectories.
