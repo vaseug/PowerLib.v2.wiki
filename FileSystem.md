@@ -15,11 +15,15 @@ Delegate that returns a SearchPattern.
 If the delegate returns null string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
 Null value is not allowed.
 
+If the method does not specify the _searchPattern_ or _searchPatternSelector_ parameter, then in this case the search pattern __*__ is used, i.e. all elements will be output.
+
 **searchOption** *`SearchOption`*
 One of the enumeration values that specifies whether the search operation should include only the current directory or should include all subdirectories.
 
 **maxDepth** *int*
-The maximum descent depth to enumerate file system objects. 0 - depth of the start directory.
+The maximum descent depth to enumerate file system objects. 0 - depth of the start directory node.
+
+If no _searchOption_ or _maxDepth_ traversal depth parameter is specified in these extension methods,  then by default it is considered that the traversal is performed to the maximum possible depth of the subtree.
 
 **traversalOptions** *FileSystemTraversalOptions*
 
@@ -30,6 +34,7 @@ Enum type flags value specifying file system object enumeration options.
 - `ExcludeEmptyDirectory` - excludes empty directories from the resulting list of objects. If a directory contains empty subdirectories, then it will also be considered empty and will be excluded from the list.
 - `Reverse` - reverses the resulting list of objects.
 - `Refresh` - causes the state of file system objects to be updated before they are used directly. In some cases, this will avoid the generation of exceptions in the presence of logical errors in the actions performed. For example, when you enumerate a directory in depth and move it or delete it along with its contents. After the content directory is moved or deleted, the underlying items in the list will no longer be valid. When this option is set, the state of the objects will be updated and actions to move or delete them will be skipped. But the correct solution would be to describe a recursive action with each element, or in the case of moving or deleting a directory with contents, limit the depth of enumeration descent.
+The presence of this parameter is a hallmark of all extension methods described here.
 
 The methods of copying, moving, or deleting must be passed a delegate that returns options for the corresponding operation for each object from the enumeration. This delegate must return a `TryOut<TOp>` structure where `TOp` is the type of the options for the corresponding operation. The Success property with a value of `false` reports skipping the operation for the specified object, the value of true and options of type TOp will set the operation execution mode for the specified object. The options for the copy, move, and delete operations are described below:
 
