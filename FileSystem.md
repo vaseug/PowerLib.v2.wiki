@@ -27,7 +27,7 @@ Enum type flags value specifying file system object enumeration options.
 
 - `None` - no action.
 - `ExcludeStartDirectory` - excludes the start directory from the resulting list of objects.
-- `ExcludeEmptyDirectory` - excludes empty directories from the resulting list of objects. If a directory contains empty directories, then it will also be considered empty and will be excluded from the list.
+- `ExcludeEmptyDirectory` - excludes empty directories from the resulting list of objects. If a directory contains empty subdirectories, then it will also be considered empty and will be excluded from the list.
 - `Reverse` - reverses the resulting list of objects.
 - `Refresh` - causes the state of file system objects to be updated before they are used directly. In some cases, this will avoid the generation of exceptions in the presence of logical errors in the actions performed. For example, when you enumerate a directory in depth and move it or delete it along with its contents. After the content directory is moved or deleted, the underlying items in the list will no longer be valid. When this option is set, the state of the objects will be updated and actions to move or delete them will be skipped. But the correct solution would be to describe a recursive action with each element, or in the case of moving or deleting a directory with contents, limit the depth of enumeration descent.
 
@@ -220,7 +220,7 @@ There are several categories of methods:
 
 - **`GetFileSystemInfos`** methods - materialize enumerated filesystem objects into an array.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static FileSystemInfo[] GetFileSystemInfos(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileSystemInfo>? predicate, Comparison<FileSystemInfo>? comparison);
@@ -253,7 +253,7 @@ There are several categories of methods:
   ```
 
   </details>
-  <details><summary>Common methods with custom output</summary>
+  <details><summary>Regular methods with custom output</summary>
 
   ``` csharp
   public static TFileSystemInfo[] GetFileSystemInfos<TDirectoryInfo>(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileSystemInfo>? predicate, Comparison<FileSystemInfo>? comparison, Func<FileSystemInfo, TFileSystemInfo> selector);
@@ -355,7 +355,7 @@ There are several categories of methods:
 
 - **`EnumerateDirectories`** methods - enumerate directory objects.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static IEnumerable<DirectoryInfo> EnumerateDirectories(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<DirectoryInfo>? predicate, Comparison<DirectoryInfo>? comparison);
@@ -388,7 +388,7 @@ There are several categories of methods:
   ```
 
   </details>
-  <details><summary>Common methods with custom output</summary>
+  <details><summary>Regular methods with custom output</summary>
 
   ``` csharp
   public static IEnumerable<TDirectoryInfo> EnumerateDirectories<TDirectoryInfo>(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<DirectoryInfo>? predicate, Comparison<DirectoryInfo>? comparison, Func<DirectoryInfo, TDirectoryInfo> selector);
@@ -491,7 +491,7 @@ There are several categories of methods:
 
 - **`GetDirectories`** methods - materialize enumerated directory objects into an array.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static DirectoryInfo[] GetDirectories(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<DirectoryInfo>? predicate, Comparison<DirectoryInfo>? comparison);
@@ -524,7 +524,7 @@ There are several categories of methods:
   ```
 
   </details>
-  <details><summary>Common methods with custom output</summary>
+  <details><summary>Regular methods with custom output</summary>
 
   ``` csharp
   public static TDirectoryInfo[] GetDirectories<TDirectoryInfo>(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<DirectoryInfo>? predicate, Comparison<DirectoryInfo>? comparison, Func<DirectoryInfo, TDirectoryInfo> selector);
@@ -626,7 +626,7 @@ There are several categories of methods:
 
 - **`EnumerateFiles`** methods - enumerate file objects.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static IEnumerable<FileInfo> EnumerateFiles(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileInfo>? filePredicate, Predicate<DirectoryInfo>? directoryPredicate, Comparison<FileSystemInfo>? comparison);
@@ -659,7 +659,7 @@ There are several categories of methods:
   ```
 
   </details>
-  <details><summary>Common methods with custom output</summary>
+  <details><summary>Regular methods with custom output</summary>
 
   ``` csharp
   public static IEnumerable<TFileInfo> EnumerateFiles<TFileInfo>(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileInfo>? filePredicate, Predicate<DirectoryInfo>? directoryPredicate, Comparison<FileSystemInfo>? comparison, Func<FileInfo, TFileInfo> selector);
@@ -761,7 +761,7 @@ There are several categories of methods:
 
 - **`GetFiles`** methods - materialize enumerated file objects into an array.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static FileInfo[] GetFiles(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileInfo>? filePredicate, Predicate<DirectoryInfo>? directoryPredicate, Comparison<FileSystemInfo>? comparison);
@@ -794,7 +794,7 @@ There are several categories of methods:
   ```
 
   </details>
-  <details><summary>Common methods with custom output</summary>
+  <details><summary>Regular methods with custom output</summary>
 
   ``` csharp
   public static TFileInfo[] GetFiles<TFileInfo>(this DirectoryInfo startDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileInfo>? filePredicate, Predicate<DirectoryInfo>? directoryPredicate, Comparison<FileSystemInfo>? comparison, Func<FileInfo, TFileInfo> selector);
@@ -896,7 +896,7 @@ There are several categories of methods:
 
 - **`Copy`** methods - copy enumerated file objects.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static int Copy(this DirectoryInfo sourceDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileSystemInfo>? predicate, Func<FileSystemInfo, TryOut<CopyOptions>> copying);
@@ -965,7 +965,7 @@ There are several categories of methods:
 
 - **`Move`** methods - move or rename filesystem objects.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static int Move(this DirectoryInfo sourceDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileSystemInfo>? predicate, Func<FileSystemInfo, TryOut<MoveOptions>> moving);
@@ -1034,7 +1034,7 @@ There are several categories of methods:
 
 - **`Delete`** methods - remove filesystem objects.
 
-  <details><summary>Common methods</summary>
+  <details><summary>Regular methods</summary>
 
   ``` csharp
   public static int Delete(this DirectoryInfo sourceDirectoryInfo, FileSystemTraversalOptions traversalOptions, Predicate<FileSystemInfo>? predicate, Func<FileSystemInfo, TryOut<DeleteOptions>> deleting);
