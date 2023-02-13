@@ -26,7 +26,6 @@ The maximum descent depth to enumerate file system objects. 0 - depth of the sta
 If no _searchOption_ or _maxDepth_ traversal depth parameter is specified in these extension methods,  then by default it is considered that the traversal is performed to the maximum possible depth of the subtree.
 
 **traversalOptions** *FileSystemTraversalOptions*
-
 Enum type flags value specifying file system object enumeration options.
 
 - `None` - no action.
