@@ -13,7 +13,7 @@ Null value is not allowed for compatibility with the standard API..
 **searchPatternSelector** *`Delegate`*
 Delegate that returns a SearchPattern.
 If the delegate returns null string as the search pattern for the current directory then no filesystem entries are searched for in that directory.
-Null value is not allowed.
+Null value is not allowed for parameter.
 
 If the method does not specify the _searchPattern_ or _searchPatternSelector_ parameter, then in this case the search pattern __*__ is used, i.e. all elements will be output.
 
