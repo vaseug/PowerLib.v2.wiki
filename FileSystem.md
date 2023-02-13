@@ -1109,11 +1109,12 @@ There are several categories of methods:
 
 ``` csharp
 
-// Displaying the structure of file system objects from the initial directory with a depth of no more than three levels (all directories and files with names starting with an underscore and two digits) and sorting elements by name within each directory.
-var items = new DirectoryInfo("C:\Test").EnumerateFileSystemInfosEx("*", 3, FileSystemTraversalOptions.None,
-  fsi => fsi.IsDirectory() || Regex.IsMatch(fsi.Name, @"^_\d{2}.+")
-  (x, y) => Comparer<string>.Default.Compare(x.Name, y.Name),
-  (fsi, dis) => new { Name = fsi.FullName, Level = dis.Count });
+// Displaying the structure of file system objects from the initial directory with a depth of no more than four levels (all directories and files with names starting with an underscore and two digits) and sorting elements by name within each directory.
+var items = new DirectoryInfo(@"C:\Test")
+  .EnumerateFileSystemInfosEx("*", 4, FileSystemTraversalOptions.None,
+      item => item.fileSystemInfo.IsDirectory() || Regex.IsMatch(item.fileSystemInfo.Name, @"^_\d{2}.+"),
+      (x, y) => Comparer<string>.Default.Compare(x.Name, y.Name),
+      (fsi, dis) => new { Name = fsi.FullName, Level = dis.Count });
 
 ```
 
