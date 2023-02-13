@@ -8,7 +8,7 @@ The starting directory from which file system objects are enumerated.
 
 **searchPattern** *`string`*
 The search string to match against the names of files in path. This parameter can contain a combination of valid literal path and wildcard (\* and ?) characters, but it doesn't support regular expressions.
-Null value is not allowed for compatibility with the standard API..
+Null value is not allowed for compatibility with the standard API.
 
 **searchPatternSelector** *`Delegate`*
 Delegate that returns a SearchPattern.
