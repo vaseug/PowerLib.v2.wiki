@@ -1720,4 +1720,4 @@ There are several categories of methods:
 
 #### **Examples**
 
-See the class [FileSystemExamples](https://github.com/vaseug/PowerLib.v2/blob/master/PowerLib.Examples/IO/FileSystemExamples.cs) in `PowerLib.Examples` project in the repository `PowerLib.v2`.
+See the class [`FileSystemExamples`](https://github.com/vaseug/PowerLib.v2/blob/master/PowerLib.Examples/IO/FileSystemExamples.cs) in `PowerLib.Examples` project in the repository `PowerLib.v2`.
