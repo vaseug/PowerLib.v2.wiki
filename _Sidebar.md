@@ -5,6 +5,7 @@
     + ### [Collections](Collections)
     + ### [FileSystem](FileSystem)
     + ### [LINQ](LINQ)
+    + ### [Mathematics](Mathematics)
     + ### [Reflection](Reflection)
     + ### [Resources](Resources)
     + ### [Validation](Validation)
