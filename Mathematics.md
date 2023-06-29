@@ -4,6 +4,7 @@ Here is an implementation of several basic combinatorial analysis methods for th
 * subsets generation
 * permutations generation
 * combinations generation
+* combinations with repetition generation
 * arrangements generation
 * arrangements with repetition generation
 
@@ -21,8 +22,10 @@ Combinatorial object generators with a fixed subset selection length implement t
 
 #### 3. Combinations generation
 
-#### 4. Arrangements generation
+#### 4. Combinations with repetition generation
 
-#### 5. Arrangements with repetition generation
+#### 5. Arrangements generation
+
+#### 6. Arrangements with repetition generation
 
 
