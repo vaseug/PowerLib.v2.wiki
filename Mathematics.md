@@ -6,8 +6,6 @@ Here is an implementation of several basic combinatorial analysis methods for th
 * permutations with repetition generation
 * combinations generation
 * combinations with repetition generation
-* arrangements generation
-* arrangements with repetition generation
 
 All combinatorial sequence generators implement the `ICombinatorial<T>` interface, which declares three properties:
 - **`Cardinal`** (_`Int32`_) - the cardinality of the set of objects
@@ -18,8 +16,7 @@ Also, this interface declares via inheritance the `IEnumerable<IEnumerable<T>>` 
 
 Combinatorial object generators with a fixed subset selection length implement the `ICombinatorialWithSelection<T>` interface which inherits the `ICombinatorial<T>` interface described above and declares a **`Selection`** (_`Int32`_) property pointing to a fixed selection length.
 
-Combinatorial object generators with variable subset selection lengths specified by range implement the `ICombinatorialWithSelectionRange<T>` interface which inherits the `ICombinatorial<T>` interface described above and declares **`MinSelection`** and **`MaxSelection`** (_`Int32`_) properties pointing to a selection lengths range.
-
+Combinatorial object generators with variable subset selection length specified by range implement the `ICombinatorialWithMultiselection<T>` interface which inherits the `ICombinatorial<T>` interface described above and declares **`MinSelection`** and **`MaxSelection`** (_`Int32`_) properties pointing to a selection length range.
 
 #### 1. Subsets generation
 
@@ -30,9 +27,4 @@ Combinatorial object generators with variable subset selection lengths specified
 #### 4. Combinations generation
 
 #### 5. Combinations with repetition generation
-
-#### 6. Arrangements generation
-
-#### 7. Arrangements with repetition generation
-
 
