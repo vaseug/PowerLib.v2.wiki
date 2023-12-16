@@ -6,6 +6,7 @@
     + ### [FileSystem](FileSystem)
     + ### [LINQ](LINQ)
     + ### [Mathematics](Mathematics)
+        + #### [Basic](BasicMathematics)
     + ### [Reflection](Reflection)
     + ### [Resources](Resources)
     + ### [Validation](Validation)
