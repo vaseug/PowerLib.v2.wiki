@@ -1,7 +1,7 @@
 ### Combinatorics
 
 Here is an implementation of several basic combinatorial analysis methods for the .NET framework:
-* all subsets generation
+* powerset (all subsets) generation
 * permutations generation
 * combinations generation
 
@@ -31,9 +31,35 @@ Classes with a generic parameter of type _`T`_ enumerate the corresponding subse
 
 For some generator classes, the length of the sample of elements of the enumerated subsets can be specified. It can be specified either as a fixed value or as a range. Generators of combinatorial objects with a selection of elements with a fixed length are inherited from the base class `CombinatorialWithSelection<T>`. Generators of combinatorial objects with a selection of elements specified by a range are inherited from the base class `CombinatorialWithMultiselection<T>`.
 
+#### [Powerset](https://en.wikipedia.org/wiki/Power_set)
 
 - **`Powerset`** - enumerates all subsets of a given set of size N integers from the range 0…N-1.
-- **`Powerset<T>`** - enumerates all subsets of a given set of elements of type _`T`_ by a defined list of the Elements (`IReadOnlyList<T>`) property.
+- **`Powerset<T>`** - enumerates all subsets of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+#### [Permutations](https://en.wikipedia.org/wiki/Permutation)
 
 - **`Permutations`** - enumerates all permutations of sample elements of fixed length K from the main set of dimension N integers from the range 0...N-1.
-- **`Permutations<T>`** - enumerates all permutations of a sample of fixed length K of a given set of elements of type _`T`_ by a defined list of the `Elements` (`IReadOnlyList<T>`) property.
+- **`Permutations<T>`** - enumerates all permutations of a sample of fixed length K of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`PermutationsWithRepetition`** - enumerates all permutations with repetition of sample elements of a fixed length K from the main set of dimension N integers from the range 0...N-1.
+- **`PermutationsWithRepetition<T>`** - enumerates all permutations with repetition of the sample elements of a fixed length K of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`PermutationsWithMultiselection`** - enumerates all permutations of variable-length sample elements specified by the range K<sub>min</sub>...K<sub>max</sub> from the main set of dimension N integers from the range 0...N-1.
+- **`PermutationsWithMultiselection<T>`** - enumerates all permutations of selection elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`PermutationsWithRepetitionAndMultiselection`** - enumerates all permutations with repetition of sample elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> from the main set of dimension N integers from the range 0...N-1.
+- **`PermutationsWithRepetitionAndMultiselection<T>`** - enumerates all permutations with repetition of selection elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+#### [Combinations](https://en.wikipedia.org/wiki/Combination)
+
+- **`Combinations`** - enumerates all combinations of elements of a fixed length K from the main set of dimension N integers from the range 0...N-1.
+- **`Combinations<T>`** - enumerates all combinations of sample elements of a fixed length K of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`CombinationsWithRepetition`** - enumerates all combinations with repetition of sample elements of a fixed length K from the main set of dimension N integers from the range 0...N-1.
+- **`CombinationsWithRepetition<T>`** - enumerates all combinations with repetition of sample elements of a fixed length K of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`CombinationsWithMultiselection`** - enumerates all combinations of sample elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> from the main set of dimension N integers from the range 0...N-1.
+- **`CombinationsWithMultiselection<T>`** - enumerates all combinations of variable length selection elements specified by the range K<sub>min</sub>...K<sub>max</sub> of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+- **`CombinationsWithRepetitionAndMultiselection`** - enumerates all combinations with repetition of sample elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> from the main set of dimension N integers from the range 0...N-1.
+- **`CombinationsWithRepetitionAndMultiselection<T>`** - enumerates all combinations with repetition of selection elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
