@@ -6,7 +6,7 @@
     + ### [FileSystem](FileSystem)
     + ### [LINQ](LINQ)
     + ### [Mathematics](Mathematics)
-        + ### [Basic](Basic math)
+        + ### [Basic](Basic-math)
         + ### [Combinatorics](Combinatorics)
     + ### [Reflection](Reflection)
     + ### [Resources](Resources)
