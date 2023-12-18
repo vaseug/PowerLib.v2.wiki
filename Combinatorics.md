@@ -40,11 +40,6 @@ Classes with a generic parameter of type _`T`_ enumerate the corresponding subse
 
 For some generator classes, the length of the sample of elements of the enumerated subsets can be specified. It can be specified either as a fixed value or as a range. Generators of combinatorial objects with a selection of elements with a fixed length are inherited from the base class `CombinatorialWithSelection<T>`. Generators of combinatorial objects with a selection of elements specified by a range are inherited from the base class `CombinatorialWithMultiselection<T>`.
 
-#### [Powerset](https://en.wikipedia.org/wiki/Power_set)
-
-- **`Powerset`** - enumerates all subsets of a given set of size N integers from the range 0…N-1.
-- **`Powerset<T>`** - enumerates all subsets of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
-
 #### [Permutations](https://en.wikipedia.org/wiki/Permutation)
 
 - **`Permutations`** - enumerates all permutations of sample elements of fixed length K from the main set of dimension N integers from the range 0...N-1.
@@ -72,3 +67,8 @@ For some generator classes, the length of the sample of elements of the enumerat
 
 - **`CombinationsWithRepetitionAndMultiselection`** - enumerates all combinations with repetition of sample elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> from the main set of dimension N integers from the range 0...N-1.
 - **`CombinationsWithRepetitionAndMultiselection<T>`** - enumerates all combinations with repetition of selection elements of variable length specified by the range K<sub>min</sub>...K<sub>max</sub> of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
+
+#### [Powerset](https://en.wikipedia.org/wiki/Power_set)
+
+- **`Powerset`** - enumerates all subsets of a given set of size N integers from the range 0…N-1.
+- **`Powerset<T>`** - enumerates all subsets of a given set of elements of type _`T`_ defined by the list of the `Elements` (`IReadOnlyList<T>`) property.
