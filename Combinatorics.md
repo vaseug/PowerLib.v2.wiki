@@ -1,9 +1,9 @@
 ### Combinatorics
 
 Here is an implementation of several basic combinatorial analysis methods for the .NET framework:
-* powerset (all subsets) generation
 * permutations generation
 * combinations generation
+* powerset (all subsets) generation
 
 All combinatorial sequence generators implement the `ICombinatorial<T>` interface, which declares the following properties:
 
