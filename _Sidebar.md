@@ -6,7 +6,7 @@
     + ### [FileSystem](FileSystem)
     + ### [LINQ](LINQ)
     + ### [Mathematics](Mathematics)
-        + ### [Basic](https://github.com/vaseug/PowerLib.v2/wiki/Basic-mathematics#basic-mathematics)
+        + ### [Basic]()
         + ### [Combinatorics](Combinatorics)
     + ### [Reflection](Reflection)
     + ### [Resources](Resources)
