@@ -32,7 +32,7 @@ Non-abstract classes of combinatorial object generators implement static methods
 - _`Double`_ **`ApproxCountOf`**(_`Int32`_ `cardinality`[,...]) – calculates the approximate number of generated combinatorial subsets on a set with cardinality specified by the `cardinality` parameter (suitable for fast calculations with approximate accuracy on high-dimensional sets).
 
 For the .NET framework, starting from version 7.0, such methods for calculating the number of subsets are declared as static in the following interfaces:
-`ICombinatorialCountable`, `ICombinatorialWithSelectionCountable`, `ICombinatorialWithMultiselectionCountable`, which are inherited by the classes described above.
+`ICombinatorialCountable`, `ICombinatorialWithSelectionCountable`, `ICombinatorialWithMultiselectionCountable`, which are implemented by the classes described above.
 
 Classes of combinatorial object generators without a generic parameter enumerate the corresponding subsets of elements of the main set with cardinality N from integers in the range 0…N-1. The cardinality of the main set is specified by the `cardinality` parameter (_`Int32`_) in the generator constructor.
 
