@@ -1,3 +1,5 @@
+### General
+
 Here is an implementation of several basic combinatorial analysis methods for the .NET framework:
 * permutations generation
 * combinations generation
