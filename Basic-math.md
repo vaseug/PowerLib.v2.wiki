@@ -1,3 +1,5 @@
+#### General
+
 Here is an implementation of basic mathematical methods for working with integers.
 
 * GetPrime - finds a prime number starting from the one specified in the argument and has the following signature:
@@ -24,3 +26,6 @@ Here is an implementation of basic mathematical methods for working with integer
 
   ```static TNumber Sqrt(TNumber number)```
 
+#### [Factorial](https://en.wikipedia.org/wiki/Factorial)
+
+#### [Factorization](https://en.wikipedia.org/wiki/Factorization)
