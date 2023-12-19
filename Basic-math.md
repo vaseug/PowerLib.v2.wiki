@@ -2,7 +2,7 @@
 
 Here is an implementation of basic mathematical methods for working with integers.
 
-* GetPrime - finds a prime number starting from the one specified in the argument and has the following signature:
+* GetPrime - finds a [prime number](https://en.wikipedia.org/wiki/Prime_number) starting from the one specified by the `min` parameter and has the following signature:
 
   ```static TNumber GetPrime(TNumber min)```;
 
@@ -10,19 +10,19 @@ Here is an implementation of basic mathematical methods for working with integer
 
   ```static bool IsPrime(TNumber number)```
 
-* Gcd (Greatest common divisor) - returns the gcd value of two integers and has the following signature:
+* Gcd ([Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor)) - returns the gcd value of two integers and has the following signature:
 
   ```static TNumber Gcd(TNumber a, TNumber b)```
 
-* Lcm (Least common multiple) - returns the lcm value of two integers and has the following signature:
+* Lcm ([Least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple)) - returns the lcm value of two integers and has the following signature:
 
   ```static TNumber Lcm(TNumber a, TNumber b)```
 
-* Pow - returns the value specified by the `number` parameter of the method raised to the power specified by the `power` parameter and has the following signature:
+* Pow ([Power](https://en.wikipedia.org/wiki/Exponentiation)) - returns the value specified by the `number` parameter of the method raised to the power specified by the `power` parameter and has the following signature:
 
   ```static TNumber Pow(TNumber number, int power)```
 
-* Sqrt - returns the square root of the integer specified in the method parameter and has the following signature:
+* Sqrt ([Square root](https://en.wikipedia.org/wiki/Square_root)) - returns the square root of the integer specified in the method parameter and has the following signature:
 
   ```static TNumber Sqrt(TNumber number)```
 
