@@ -51,11 +51,11 @@ public static TNumeral Product<TNumeral>(this IEnumerable<Factor<TNumeral>> fact
 
 ```csharp
 
-public static IEnumerable<Factor<TFactor>> Mul<TFactor>(this IEnumerable<Factor<TFactor>> multiplicand, IEnumerable<Factor<TFactor>> multiplier);
+public static IEnumerable<Factor<TNumeral>> Mul<TNumeral>(this IEnumerable<Factor<TNumeral>> multiplicand, IEnumerable<Factor<TNumeral>> multiplier);
 
-public static IEnumerable<Factor<TFactor>> Div<TFactor>(this IEnumerable<Factor<TFactor>> dividend, IEnumerable<Factor<TFactor>> divider);
+public static IEnumerable<Factor<TNumeral>> Div<TNumeral>(this IEnumerable<Factor<TNumeral>> dividend, IEnumerable<Factor<TNumeral>> divider);
 
-public static IEnumerable<Factor<TFactor>> Pow<TFactor>(this IEnumerable<Factor<TFactor>> factors, int power);
+public static IEnumerable<Factor<TNumeral>> Pow<TNumeral>(this IEnumerable<Factor<TNumeral>> factors, int power);
 
 ```
 
