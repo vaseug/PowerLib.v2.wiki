@@ -28,4 +28,34 @@ Here is an implementation of basic mathematical methods for working with integer
 
 #### [Factorial](https://en.wikipedia.org/wiki/Factorial)
 
+
 #### [Factorization](https://en.wikipedia.org/wiki/Factorization)
+
+```csharp
+
+public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(TNumeral number);
+
+public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(this IEnumerable<TNumeral> numbers);
+
+public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(this IEnumerable<TNumeral> numbers, int degreeOfParallelism, CancellationToken cancellationToken = default);
+
+```
+
+```csharp
+
+public static TNumeral Product<TNumeral>(this IEnumerable<Factor<TNumeral>> factors);
+
+public static TNumeral Product<TNumeral>(this IEnumerable<Factor<TNumeral>> factors, int degreeOfParallelism, CancellationToken cancellationToken = default);
+
+```
+
+```csharp
+
+public static IEnumerable<Factor<TFactor>> Mul<TFactor>(this IEnumerable<Factor<TFactor>> multiplicand, IEnumerable<Factor<TFactor>> multiplier);
+
+public static IEnumerable<Factor<TFactor>> Div<TFactor>(this IEnumerable<Factor<TFactor>> dividend, IEnumerable<Factor<TFactor>> divider);
+
+public static IEnumerable<Factor<TFactor>> Pow<TFactor>(this IEnumerable<Factor<TFactor>> factors, int power);
+
+```
+
