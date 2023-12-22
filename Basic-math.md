@@ -24,7 +24,17 @@ Here is an implementation of basic mathematical methods for working with integer
 
 * Sqrt ([Square root](https://en.wikipedia.org/wiki/Square_root)) - returns the square root of the integer specified in the method parameter and has the following signature:
 
-  ```static TNumber Sqrt(TNumber number)```
+  ```csharp
+  static TNumber Sqrt(TNumber number)
+  ```
+
+* Nthrt ([Nth root](https://en.wikipedia.org/wiki/Nth_root)) - returns the _N_-th root of the integer specified in the method parameter and has the following signature:
+
+  ```csharp
+  static TNumber Nthrt(TNumber number, int power)
+  ```
+
+
 
 #### [Factorial](https://en.wikipedia.org/wiki/Factorial)
 
