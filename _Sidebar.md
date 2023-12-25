@@ -8,7 +8,7 @@
     + ### [Mathematics](Mathematics)
         + ### [Basic](Basic-math)
         + ### [Combinatorics](Combinatorics)
-        + ### [Angle](Angle)
+        + ### [Geometry](Geometry)
     + ### [Reflection](Reflection)
     + ### [Resources](Resources)
     + ### [Validation](Validation)
