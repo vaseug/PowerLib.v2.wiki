@@ -2,7 +2,7 @@
 
 Here is an implementation of basic mathematical methods to work with integers.
 
-* GetPrime - finds a [prime number](https://en.wikipedia.org/wiki/Prime_number) starting from the one specified by the `min` parameter and has the following signature:
+* **`GetPrime`** - finds a [prime number](https://en.wikipedia.org/wiki/Prime_number) starting from the one specified by the `min` parameter and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -12,7 +12,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* IsPrime - returns a flag indicating whether the specified number in the parameter is a [prime number](https://en.wikipedia.org/wiki/Prime_number) and has the following signature:
+* **`IsPrime`** - returns a flag indicating whether the specified number in the parameter is a [prime number](https://en.wikipedia.org/wiki/Prime_number) and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -22,7 +22,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Gcd ([Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor)) - returns the gcd value of two integers and has the following signature:
+* **`Gcd`** ([Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor)) - returns the gcd value of two integers and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -32,7 +32,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Lcm ([Least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple)) - returns the lcm value of two integers and has the following signature:
+* **`Lcm`** ([Least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple)) - returns the lcm value of two integers and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -42,7 +42,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Pow ([Power](https://en.wikipedia.org/wiki/Exponentiation)) - returns the value specified by the `number` parameter of the method raised to the power specified by the `power` parameter and has the following signature:
+* **`Pow`** ([Power](https://en.wikipedia.org/wiki/Exponentiation)) - returns the value specified by the `number` parameter of the method raised to the power specified by the `power` parameter and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -52,7 +52,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Sqrt ([Square root](https://en.wikipedia.org/wiki/Square_root)) - returns the square root of the integer specified in the method parameter and has the following signature:
+* **`Sqrt`** ([Square root](https://en.wikipedia.org/wiki/Square_root)) - returns the square root of the integer specified in the method parameter and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -62,7 +62,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Root ([Nth root](https://en.wikipedia.org/wiki/Nth_root)) - returns the _N_-th root of the integer specified by `number` parameter and degree integer specified by `power` parameter and has the following signature:
+* **`Root`** ([Nth root](https://en.wikipedia.org/wiki/Nth_root)) - returns the _N_-th root of the integer specified by `number` parameter and degree integer specified by `power` parameter and has the following signature:
 
   <details><summary>Methods</summary>
 
@@ -72,7 +72,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* Log ([Logarithm](https://en.wikipedia.org/wiki/Logarithm)) - returns the logarithm of the integer specified by `number` parameter to the base integer specified by `base` parameter and has following signature:
+* **`Log`** ([Logarithm](https://en.wikipedia.org/wiki/Logarithm)) - returns the logarithm of the integer specified by `number` parameter to the base integer specified by `base` parameter and has following signature:
 
   <details><summary>Methods</summary>
 
