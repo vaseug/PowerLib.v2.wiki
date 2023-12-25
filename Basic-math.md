@@ -12,7 +12,7 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   </details>
 
-* IsPrime - returns a flag indicating whether the specified number in the parameter is prime and has the following signature:
+* IsPrime - returns a flag indicating whether the specified number in the parameter is a [prime number](https://en.wikipedia.org/wiki/Prime_number) and has the following signature:
 
   <details><summary>Methods</summary>
 
