@@ -1,26 +1,36 @@
 #### General
 
-Here is an implementation of basic mathematical methods for working with integers.
+Here is an implementation of basic mathematical methods to work with integers.
 
 * GetPrime - finds a [prime number](https://en.wikipedia.org/wiki/Prime_number) starting from the one specified by the `min` parameter and has the following signature:
 
-  ```static TNumber GetPrime(TNumber min)```;
+  ```csharp
+  static TNumber GetPrime(TNumber min)
+  ```
 
 * IsPrime - returns a flag indicating whether the specified number in the parameter is prime and has the following signature:
 
-  ```static bool IsPrime(TNumber number)```
+  ```csharp
+  static bool IsPrime(TNumber number)
+  ```
 
 * Gcd ([Greatest common divisor](https://en.wikipedia.org/wiki/Greatest_common_divisor)) - returns the gcd value of two integers and has the following signature:
 
-  ```static TNumber Gcd(TNumber a, TNumber b)```
+  ```csharp
+  static TNumber Gcd(TNumber a, TNumber b)
+  ```
 
 * Lcm ([Least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple)) - returns the lcm value of two integers and has the following signature:
 
-  ```static TNumber Lcm(TNumber a, TNumber b)```
+  ```csharp
+  static TNumber Lcm(TNumber a, TNumber b)
+  ```
 
 * Pow ([Power](https://en.wikipedia.org/wiki/Exponentiation)) - returns the value specified by the `number` parameter of the method raised to the power specified by the `power` parameter and has the following signature:
 
-  ```static TNumber Pow(TNumber number, int power)```
+  ```csharp
+  static TNumber Pow(TNumber number, int power)
+  ```
 
 * Sqrt ([Square root](https://en.wikipedia.org/wiki/Square_root)) - returns the square root of the integer specified in the method parameter and has the following signature:
 
@@ -28,13 +38,17 @@ Here is an implementation of basic mathematical methods for working with integer
   static TNumber Sqrt(TNumber number)
   ```
 
-* Nthrt ([Nth root](https://en.wikipedia.org/wiki/Nth_root)) - returns the _N_-th root of the integer specified in the method parameter and has the following signature:
+* Root ([Nth root](https://en.wikipedia.org/wiki/Nth_root)) - returns the _N_-th root of the integer specified by `number` parameter and degree integer specified by `power` parameter and has the following signature:
 
   ```csharp
-  static TNumber Nthrt(TNumber number, int power)
+  static TNumber Root(TNumber number, int power)
   ```
 
+* Log ([Logarithm](https://en.wikipedia.org/wiki/Logarithm)) - returns the logarithm of the integer specified by `number` parameter to the base integer specified by `base` parameter and has following signature:
 
+  ```csharp
+  static int Log(TNumber number, TNumber @base)
+  ```
 
 #### [Factorial](https://en.wikipedia.org/wiki/Factorial)
 
