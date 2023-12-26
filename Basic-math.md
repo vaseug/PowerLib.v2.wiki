@@ -163,22 +163,11 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   ```csharp
 
-  public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(TNumeral number);
+  public static IEnumerable<Factor<TNumeral>> Factorize(TNumeral number);
 
-  public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(this IEnumerable<TNumeral> numbers);
+  public static IEnumerable<Factor<TNumeral>> Factorize(this IEnumerable<TNumeral> numbers);
 
-  public static IEnumerable<Factor<TNumeral>> Factorize<TNumeral>(this IEnumerable<TNumeral> numbers, int degreeOfParallelism, CancellationToken cancellationToken = default);
-
-  ```
-
-  </details>
-  <details><summary>Methods</summary>
-
-  ```csharp
-
-  public static TNumeral Product<TNumeral>(this IEnumerable<Factor<TNumeral>> factors);
-
-  public static TNumeral Product<TNumeral>(this IEnumerable<Factor<TNumeral>> factors, int degreeOfParallelism, CancellationToken cancellationToken = default);
+  public static IEnumerable<Factor<TNumeral>> Factorize(this IEnumerable<TNumeral> numbers, int degreeOfParallelism, CancellationToken cancellationToken = default);
 
   ```
 
@@ -187,11 +176,22 @@ Here is an implementation of basic mathematical methods to work with integers.
 
   ```csharp
 
-  public static IEnumerable<Factor<TNumeral>> Mul<TNumeral>(this IEnumerable<Factor<TNumeral>> multiplicand, IEnumerable<Factor<TNumeral>> multiplier);
+  public static TNumeral Product(this IEnumerable<Factor<TNumeral>> factors);
 
-  public static IEnumerable<Factor<TNumeral>> Div<TNumeral>(this IEnumerable<Factor<TNumeral>> dividend, IEnumerable<Factor<TNumeral>> divider);
+  public static TNumeral Product(this IEnumerable<Factor<TNumeral>> factors, int degreeOfParallelism, CancellationToken cancellationToken = default);
 
-  public static IEnumerable<Factor<TNumeral>> Pow<TNumeral>(this IEnumerable<Factor<TNumeral>> factors, int power);
+  ```
+
+  </details>
+  <details><summary>Methods</summary>
+
+  ```csharp
+
+  public static IEnumerable<Factor<TNumeral>> Mul(this IEnumerable<Factor<TNumeral>> multiplicand, IEnumerable<Factor<TNumeral>> multiplier);
+
+  public static IEnumerable<Factor<TNumeral>> Div(this IEnumerable<Factor<TNumeral>> dividend, IEnumerable<Factor<TNumeral>> divider);
+
+  public static IEnumerable<Factor<TNumeral>> Pow(this IEnumerable<Factor<TNumeral>> factors, int power);
 
   ```
 
