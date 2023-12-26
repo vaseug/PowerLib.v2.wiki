@@ -7,7 +7,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber GetPrime(TNumber min)
+
+  public static TNumber GetPrime(TNumber min)
+
   ```
 
   </details>
@@ -17,7 +19,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static bool IsPrime(TNumber number)
+
+  public static bool IsPrime(TNumber number)
+
   ```
 
   </details>
@@ -27,7 +31,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber Gcd(TNumber a, TNumber b)
+
+  public static TNumber Gcd(TNumber a, TNumber b)
+
   ```
 
   </details>
@@ -37,7 +43,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber Lcm(TNumber a, TNumber b)
+
+  public static TNumber Lcm(TNumber a, TNumber b)
+
   ```
 
   </details>
@@ -47,7 +55,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber Pow(TNumber number, int power)
+
+  public static TNumber Pow(TNumber number, int power)
+
   ```
 
   </details>
@@ -57,7 +67,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber Sqrt(TNumber number)
+
+  public static TNumber Sqrt(TNumber number)
+
   ```
 
   </details>
@@ -67,7 +79,9 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static TNumber Root(TNumber number, int power)
+
+  public static TNumber Root(TNumber number, int power)
+
   ```
 
   </details>
@@ -77,12 +91,70 @@ Here is an implementation of basic mathematical methods to work with integers.
   <details><summary>Methods</summary>
 
   ```csharp
-  static int Log(TNumber number, TNumber @base)
+
+  public static int Log(TNumber number, TNumber @base)
+
   ```
 
   </details>
 
 #### [Factorial](https://en.wikipedia.org/wiki/Factorial)
+
+  <details><summary>Methods</summary>
+
+  ```csharp
+
+  public static IEnumerable<TNumeral> FactorialSequence(TNumeral number);
+
+  public static IEnumerable<TNumeral> RisingFactorialSequence(TNumeral number, int power);
+
+  public static IEnumerable<TNumeral> FallingFactorialSequence(TNumeral number, int power);
+
+  ```
+
+  </details>
+
+  <details><summary>Methods</summary>
+
+  ```csharp
+
+  public static TNumeral Factorial(TNumeral number);
+
+  public static TNumeral RisingFactorial(TNumeral number, int power);
+
+  public static TNumeral FallingFactorial(TNumeral number, int power);
+
+  ```
+
+  </details>
+
+  <details><summary>Methods</summary>
+
+  ```csharp
+
+  public static TNumeral Factorial(TNumeral number, int degreeOfParallelism, CancellationToken cancellationToken = default);
+
+  public static TNumeral RisingFactorial(TNumeral number, int power, int degreeOfParallelism, CancellationToken cancellationToken = default);
+
+  public static TNumeral FallingFactorial(TNumeral number, int power, int degreeOfParallelism, CancellationToken cancellationToken = default);
+
+  ```
+
+  </details>
+
+  <details><summary>Methods</summary>
+
+  ```csharp
+
+  public static double ApproxFactorial(TNumeral number);
+
+  public static double RisingApproxFactorial(TNumeral number, int power);
+
+  public static double FallingApproxFactorial(TNumeral number, int power);
+
+  ```
+
+  </details>
 
 
 #### [Factorization](https://en.wikipedia.org/wiki/Factorization)
